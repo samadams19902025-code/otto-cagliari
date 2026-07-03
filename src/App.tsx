@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MapPin, Instagram, Menu, X, Navigation, ChevronDown, Phone, Clock, MessageCircle } from 'lucide-react';
+import { MapPin, Instagram, Menu, X, Navigation, ChevronDown, Phone, Clock, MessageCircle, CupSoda } from 'lucide-react';
 
 const MAPS_DIR = 'https://www.google.com/maps/dir/?api=1&destination=Via+Garibaldi+76+09125+Cagliari';
 const MAPS_EMBED = 'https://maps.google.com/maps?q=Via+Garibaldi+76+09125+Cagliari&output=embed';
@@ -7,6 +7,7 @@ const INSTAGRAM = 'https://instagram.com/otto_cagliari';
 const PHONE_TEL = '+393208319987';
 const PHONE_DISPLAY = '320 831 9987';
 const WHATSAPP = 'https://wa.me/393208319987';
+const MENU_DRIVE = 'https://drive.google.com/file/d/1zhz_wq_Mg0BQdLEECCDe4qwm5qozQnLn/view?usp=sharing';
 
 const HOURS: [string, string][] = [
   ['Lunedì', '17-22'],
@@ -204,12 +205,14 @@ function Hero({ onNav }: { onNav: (id: string) => void }) {
               <MapPin size={18} />
               Trovaci in Via Garibaldi
             </button>
-            <button
-              onClick={() => onNav('drink')}
-              className="font-sans font-800 text-sm bg-otto-yellow text-otto-charcoal px-8 py-4 rounded-full hover:brightness-105 transition-all min-h-[52px]"
+            <a
+              href={MENU_DRIVE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-sans font-800 text-sm bg-otto-yellow text-otto-charcoal px-8 py-4 rounded-full hover:brightness-105 transition-all min-h-[52px] flex items-center justify-center"
             >
               Scopri i Drink
-            </button>
+            </a>
           </div>
         </Reveal>
       </div>
@@ -706,6 +709,73 @@ function MobileActionBar() {
   );
 }
 
+// ─── Promo bicchieri ─────────────────────────────────────────────────────────
+
+const PROMO_DISMISSED_KEY = 'otto-promo-bicchieri-dismissed';
+
+function PromoBanner() {
+  const [visible, setVisible] = useState(false);
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    if (sessionStorage.getItem(PROMO_DISMISSED_KEY) === '1') return;
+    setVisible(true);
+    const t = setTimeout(() => setShown(true), 1200);
+    return () => clearTimeout(t);
+  }, []);
+
+  const dismiss = () => {
+    setShown(false);
+    sessionStorage.setItem(PROMO_DISMISSED_KEY, '1');
+    setTimeout(() => setVisible(false), 400);
+  };
+
+  if (!visible) return null;
+
+  return (
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center p-6 transition-opacity duration-300 ${shown ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+      style={{ backgroundColor: 'rgba(42, 42, 42, 0.55)' }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Promo bicchieri OttO"
+      onClick={dismiss}
+    >
+      <div
+        className={`w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden transition-all duration-300 ${shown ? 'scale-100 opacity-100' : 'scale-90 opacity-0'}`}
+        style={{ backgroundColor: '#E8812A' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="stripe-bar" aria-hidden="true" />
+        <div className="relative px-7 py-8 sm:px-8 sm:py-9 text-center">
+          <button
+            onClick={dismiss}
+            aria-label="Chiudi promo"
+            className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors min-w-[36px] min-h-[36px]"
+          >
+            <X size={18} />
+          </button>
+          <div className="w-16 h-16 rounded-full bg-white/15 flex items-center justify-center mx-auto mb-5">
+            <CupSoda size={32} className="text-white" aria-hidden="true" />
+          </div>
+          <p className="font-sans font-900 text-white text-2xl sm:text-3xl leading-tight mb-3">
+            10 bicchieri,<br />il decimo è gratis
+          </p>
+          <p className="font-sans font-600 text-white/90 text-sm sm:text-base leading-relaxed mb-7">
+            Portali qui, anche stropicciati. Il prossimo drink lo offriamo noi.
+          </p>
+          <button
+            onClick={dismiss}
+            className="font-sans font-800 text-sm bg-white text-otto-charcoal px-8 py-3.5 rounded-full hover:brightness-95 transition-all min-h-[48px]"
+          >
+            Ho capito!
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Floating WhatsApp ───────────────────────────────────────────────────────
 
 function FloatingWhatsApp() {
@@ -746,6 +816,7 @@ export default function App() {
       <Footer />
       <MobileActionBar />
       <FloatingWhatsApp />
+      <PromoBanner />
       {/* Spacer for mobile action bar */}
       <div className="md:hidden h-14" aria-hidden="true" />
     </div>
